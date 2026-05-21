@@ -244,7 +244,10 @@ func (s *muxerSegmenter) writeH265(
 
 	dts, err := track.h265DTSExtractor.Extract(au, pts)
 	if err != nil {
-		return fmt.Errorf("unable to extract DTS: %w", err)
+		// Some H265 encoders (e.g. UNIVIEW NVR) produce streams with empty
+		// DeltaPocS0 in reference picture sets, causing DTS extraction to fail.
+		// Fall back to DTS = PTS (no B-frame reordering).
+		dts = pts
 	}
 
 	ps := &fmp4.Sample{}
